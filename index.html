@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <!-- Inaruhusu mtumiaji kutanua (pinch-to-zoom) picha na video kwa vidole -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Mental Health in the Community - Pi App</title>
+    
+    <!-- Pi Network SDK rasmi -->
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    
+    <!-- Font Awesome kwa ajili ya Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4A154B; /* Rangi ya Pi Purple */
+            --secondary: #F5A623; /* Rangi ya Pi Gold */
+            --accent: #00897B; /* Rangi ya Afya/Amani */
+            --bg-light: #F4F6F9;
+            --text-dark: #222222;
+            --white: #FFFFFF;
+            --whatsapp: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Top Location Ticker */
+        .top-ticker {
+            background: var(--secondary);
+            color: #111;
+            font-weight: bold;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Header / Navbar */
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            gap: 10px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .lang-select {
+            padding: 6px 10px;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            background: var(--white);
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .btn-pi-auth {
+            background: var(--secondary);
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(rgba(74, 21, 75, 0.82), rgba(0, 137, 123, 0.85)), 
+                        url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=1200&q=80') center/cover;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .hero h2 {
+            font-size: 1.7rem;
+            margin-bottom: 10px;
+        }
+
+        .gcv-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid var(--secondary);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            color: #FFE082;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Status Bar ya Free Trial / User */
+        .user-status-bar {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-img-wrapper {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+            transition: transform 0.3s;
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .card-body {
+            padding: 18px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-body h3 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .card-body p {
+            font-size: 0.92rem;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .price-tag {
+            background: #FFF8E1;
+            border: 1px dashed var(--secondary);
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #4A154B;
+        }
+
+        .btn-service {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-service.free-mode {
+            background: var(--accent);
+        }
+
+        /* Live YouTube & Media Section */
+        .media-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .live-badge {
+            background: red;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Zoomable Video & Image Container */
+        .zoom-viewport {
+            width: 100%;
+            overflow: auto;
+            touch-action: pinch-zoom pan-x pan-y;
+            border-radius: 10px;
+            background: #000;
+            position: relative;
+        }
+
+        .video-responsive {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            transform-origin: center center;
+            transition: transform 0.2s ease;
+        }
+
+        .video-responsive iframe, .video-responsive video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .zoom-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: flex-end;
+        }
+
+        .zoom-btn {
+            background: #eee;
+            border: 1px solid #ccc;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .admin-uploads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .media-item {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        .media-item img, .media-item video {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            cursor: zoom-in;
+        }
+
+        /* Footer */
+        footer {
+            background: #1E091F;
+            color: #ddd;
+            padding: 30px 15px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .footer-links button {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-admin {
+            background: var(--secondary) !important;
+            color: #000 !important;
+            font-weight: bold;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 600px;
+            position: relative;
+            color: #222;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 18px;
+            top: 15px;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .admin-form input, .admin-form select, .admin-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        /* Fullscreen Pinch-Zoom Image Modal */
+        #lightboxModal .modal-content {
+            background: transparent;
+            max-width: 95%;
+            text-align: center;
+            padding: 0;
+        }
+
+        #lightboxImg {
+            max-width: 100%;
+            max-height: 85vh;
+            touch-action: pinch-zoom;
+            transition: transform 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ujumbe wa Mikoa Juu -->
+    <div class="top-ticker" data-i18n="locations">
+        📍 TUNAPATIKANA: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, NA TANGA | MALIPO YOTE NI KWA PI COIN (π)
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="brand-title">
+            <i class="fas fa-hand-holding-heart fa-lg" style="color: var(--secondary);"></i>
+            <h1 data-i18n="appName">Mental Health in the Community</h1>
+        </div>
+
+        <div class="top-controls">
+            <!-- Kitufe cha WhatsApp -->
+            <a href="https://wa.me/255766512820?text=Habari,%20nahitaji%20huduma%20kutoka%20Mental%20Health%20in%20the%20Community" target="_blank" class="btn-whatsapp">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+
+            <!-- Kitufe cha Kubadili Lugha (Swahili, English, French) -->
+            <select id="languageSelector" class="lang-select" onchange="changeLanguage(this.value)">
+                <option value="sw">🇹🇿 Swahili</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="fr">🇫🇷 Français</option>
+            </select>
+
+            <!-- Pi Sign In Button -->
+            <button id="piAuthBtn" class="btn-pi-auth" onclick="authenticatePiUser()">
+                <i class="fas fa-coins"></i> <span id="piUserLabel">Pi Sign In</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2 data-i18n="heroTitle">Afya ya Akili, Ustawi wa Jamii na Ushauri wa Maisha</h2>
+        <p data-i18n="heroSub">Tunakusaidia kuvuka changamoto za afya, familia, ndoa, usalama barabarani na madeni.</p>
+        <div class="gcv-badge">
+            <i class="fas fa-shield-alt"></i> <span data-i18n="gcvNote">Viwango vya Malipo vimekadiriwa kwa GCV ($314,159 / 1 π) - Pi Mainnet</span>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- Hali ya Mtumiaji (Ofa ya Kuingia Mara ya Kwanza Bure) -->
+        <div class="user-status-bar">
+            <div>
+                <strong id="trialStatusText" style="color: var(--accent);">
+                    🎁 OFA: Ingia mara ya kwanza BURE! Mara ya pili utalipia kwa Pi Coin (π).
+                </strong>
+            </div>
+            <div style="font-size: 0.85rem; color: #666;">
+                Network: <strong style="color: green;">Pi Mainnet Active</strong>
+            </div>
+        </div>
+
+        <!-- Huduma 5 Kuu -->
+        <div class="services-grid">
+            
+            <!-- 1. Kipengele cha Daktari, Ushauri na Nasaha -->
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80" alt="Daktari na Ushauri" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> Zoom</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv1Title">1. Daktari, Ushauri na Nasaha</h3>
+                        <p data-i18n="srv1Desc">Ongea na madaktari bingwa wa afya ya akili, msongo wa mawazo (stress), sonona, na nasaha za kiafya.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">
+                            GCV Rate: <strong>0.00005 π</strong> (~$15.70)
+                        </div>
+                        <button class="btn-service service-action-btn" onclick="accessService('Daktari, Ushauri na Nasaha', 0.00005, 'srv1Content')">
+                            <i class="fas fa-stethoscope"></i> <span class="btn-label">Ingia Bure (Mara ya 1)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Kipengele cha Madereva na Ajali Barabarani -->
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=600&q=80" alt="Madereva na Ajali Barabarani" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> Zoom</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv2Title">2. Madereva & Ajali Barabarani</h3>
+                        <p data-i18n="srv2Desc">Ushauri wa kisaikolojia kwa madereva, kudhibiti uchovu, hasira barabarani, na msaada baada ya ajali.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">
+                            GCV Rate: <strong>0.00003 π</strong> (~$9.42)
+                        </div>
+                        <button class="btn-service service-action-btn" onclick="accessService('Madereva na Ajali Barabarani', 0.00003, 'srv2Content')">
+                            <i class="fas fa-car-crash"></i> <span class="btn-label">Ingia Bure (Mara ya 1)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Ushauri wa Ndoa na Mahusiano kwa Vijana -->
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Ndoa na Mahusiano" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> Zoom</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv3Title">3. Ndoa & Mahusiano kwa Vijana</h3>
+                        <p data-i18n="srv3Desc">Suluhu ya migogoro ya ndoa, maandalizi ya ndoa, na elimu ya mahusiano salama kwa vijana.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">
+                            GCV Rate: <strong>0.00004 π</strong> (~$12.56)
+                        </div>
+                        <button class="btn-service service-action-btn" onclick="accessService('Ndoa na Mahusiano kwa Vijana', 0.00004, 'srv3Content')">
+                            <i class="fas fa-heart"></i> <span class="btn-label">Ingia Bure (Mara ya 1)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Familia na Malezi kwa Watoto Yatima -->
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=600&q=80" alt="Familia na Watoto Yatima" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> Zoom</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv4Title">4. Familia & Malezi ya Watoto Yatima</h3>
+                        <p data-i18n="srv4Desc">Miongozo bora ya malezi ya familia, saikolojia ya watoto yatima, na kujenga upendo nyumbani.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">
+                            GCV Rate: <strong>0.00003 π</strong> (~$9.42)
+                        </div>
+                        <button class="btn-service service-action-btn" onclick="accessService('Familia na Malezi ya Watoto Yatima', 0.00003, 'srv4Content')">
+                            <i class="fas fa-children"></i> <span class="btn-label">Ingia Bure (Mara ya 1)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Namna ya Kutoka Kwenye Changamoto ya Madeni -->
+            <div class="card">
+                <div class="card-img-wrapper">
+                    <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80" alt="Kutatua Changamoto ya Madeni" onclick="openLightbox(this.src)">
+                    <span class="zoom-hint"><i class="fas fa-search-plus"></i> Zoom</span>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <h3 data-i18n="srv5Title">5. Kutoka Kwenye Changamoto ya Madeni</h3>
+                        <p data-i18n="srv5Desc">Mbinu za kitaalamu za kupanga bajeti, kulipa madeni bila msongo wa akili, na uhuru wa kifedha.</p>
+                    </div>
+                    <div>
+                        <div class="price-tag">
+                            GCV Rate: <strong>0.00004 π</strong> (~$12.56)
+                        </div>
+                        <button class="btn-service service-action-btn" onclick="accessService('Kutatua Changamoto ya Madeni', 0.00004, 'srv5Content')">
+                            <i class="fas fa-hand-holding-usd"></i> <span class="btn-label">Ingia Bure (Mara ya 1)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Kipengele cha Live YouTube & Media (Zoomable) -->
+        <section class="media-section">
+            <div class="section-header">
+                <h3><i class="fab fa-youtube" style="color: red;"></i> <span data-i18n="liveTitle">Matangazo ya Moja kwa Moja (Live YouTube) & Mafunzo</span></h3>
+                <span class="live-badge">● LIVE</span>
+            </div>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;" data-i18n="zoomInstruction">
+                💡 Unaweza kutanua video au picha kwa vidole viwili (Pinch-to-Zoom) au kutumia vitufe vya Zoom hapa chini.
+            </p>
+
+            <!-- Viewport ya Video inayoweza kutanuliwa -->
+            <div class="zoom-viewport" id="videoZoomViewport">
+                <div class="video-responsive" id="zoomableVideoBox">
+                    <iframe id="mainYoutubeFrame" src="https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="zoomVideo(0.2)"><i class="fas fa-search-plus"></i> Zoom In (+)</button>
+                <button class="zoom-btn" onclick="zoomVideo(-0.2)"><i class="fas fa-search-minus"></i> Zoom Out (-)</button>
+                <button class="zoom-btn" onclick="resetZoom()">Reset</button>
+            </div>
+
+            <!-- Sehemu ya Picha na Video zilizopakiwa na Admin -->
+            <h4 style="margin-top: 25px; color: var(--primary);" data-i18n="galleryTitle">Machapisho, Video na Picha za Jamii</h4>
+            <div class="admin-uploads-grid" id="mediaGallery">
+                <!-- Picha/Video za Admin zitaonekana hapa -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-links">
+            <button onclick="openInfoModal('terms')">Terms & Conditions</button>
+            <button onclick="openInfoModal('privacy')">Privacy Policy</button>
+            <button onclick="openInfoModal('about')">About Us</button>
+            <button class="btn-admin" onclick="openAdminLogin()"><i class="fas fa-lock"></i> Admin Panel</button>
+        </div>
+        <p style="font-size: 0.85rem; opacity: 0.8;">
+            &copy; 2026 Mental Health in the Community | Powered by Pi Network Mainnet (π)
+        </p>
+        <p style="font-size: 0.8rem; margin-top: 5px; color: var(--secondary);">
+            Dar es Salaam • Mbeya • Mwanza • Arusha • Dodoma • Tanga | Tel: +255 766 512 820
+        </p>
+    </footer>
+
+    <!-- MODAL 1: Maudhui ya Huduma Baada ya Kuingia / Kulipia -->
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('serviceModal')">&times;</span>
+            <h2 id="srvModalTitle" style="color: var(--primary); margin-bottom: 10px;"></h2>
+            <div id="srvModalBody" style="line-height: 1.7; font-size: 0.95rem;"></div>
+            <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+                <a href="https://wa.me/255766512820" target="_blank" class="btn-whatsapp" style="justify-content: center; padding: 10px;">
+                    <i class="fab fa-whatsapp"></i> Wasiliana na Mtaalamu Moja kwa Moja (+255766512820)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Terms, Privacy & About Us -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('infoModal')">&times;</span>
+            <h2 id="infoModalTitle" style="color: var(--primary); margin-bottom: 10px;"></h2>
+            <div id="infoModalBody" style="font-size: 0.92rem; color: #444;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Admin Panel (Password: 00567) -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('adminModal')">&times;</span>
+            <h2 style="color: var(--primary);"><i class="fas fa-user-shield"></i> Admin Panel</h2>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">Pakia Picha, Video au Link ya YouTube Live.</p>
+
+            <div class="admin-form">
+                <label><strong>1. Badilisha Live YouTube Link:</strong></label>
+                <input type="text" id="youtubeUrlInput" placeholder="Weka link ya YouTube hapa (mfano: https://youtu.be/...)">
+                <button class="btn-service" onclick="updateLiveYoutube()">Sasisha Live YouTube</button>
+
+                <hr style="margin: 20px 0;">
+
+                <label><strong>2. Pakia Picha au Video Mpya:</strong></label>
+                <input type="text" id="mediaTitleInput" placeholder="Kichwa cha habari / Maelezo mafupi">
+                <select id="mediaTypeSelect">
+                    <option value="image">Picha (Kutoka kwenye simu/kompyuta au Link)</option>
+                    <option value="video">Video (Kutoka kwenye simu/kompyuta)</option>
+                    <option value="youtube">Video ya YouTube (Link)</option>
+                </select>
+                
+                <input type="file" id="mediaFileInput" accept="image/*,video/*">
+                <input type="text" id="mediaLinkInput" placeholder="Au weka Link ya Picha / YouTube hapa">
+                
+                <button class="btn-service" style="background: var(--accent);" onclick="uploadAdminMedia()">
+                    <i class="fas fa-upload"></i> Pakia Kwenye App
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Lightbox ya Kutanua Picha kwa Vidole -->
+    <div id="lightboxModal" class="modal" onclick="closeModal('lightboxModal')">
+        <div class="modal-content">
+            <span class="close-modal" style="color: white;">&times;</span>
+            <img id="lightboxImg" src="" alt="Zoomed Image">
+            <p style="color: white; margin-top: 10px; font-size: 0.85rem;">Tanua picha kwa vidole viwili (Pinch to zoom)</p>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. PI NETWORK SDK INITIALIZATION (MAINNET CONFIGURATION)
+           ========================================================= */
+        const Pi = window.Pi;
+        let currentUser = null;
+
+        // Kuanzisha Pi SDK (sandbox: false inamaanisha ni MAINNET halisi)
+        try {
+            Pi.init({ version: "2.0", sandbox: false });
+            console.log("Pi SDK Initialized on MAINNET");
+        } catch (err) {
+            console.error("Pi SDK init error:", err);
+        }
+
+        // Callback ya kushughulikia malipo ambayo hayajakamilika (onIncompletePaymentFound)
+        function onIncompletePaymentFound(payment) {
+            console.log("Incomplete payment found:", payment);
+            alert("Malipo yaliyokuwa hayajakamilika yamegunduliwa (ID: " + payment.identifier + "). Mfumo unayashughulikia.");
+            // Hapa unaweza kutuma payment.identifier kwenda backend yako kama unayo
+        }
+
+        // Pi Sign In & Authentication
+        async function authenticatePiUser() {
+            if (!window.Pi) {
+                alert("Tafadhali fungua app hii ndani ya Pi Browser ili kutumia Pi Sign In na kulipia.");
+                return;
+            }
+            try {
+                const scopes = ['username', 'payments'];
+                const auth = await Pi.authenticate(scopes, onIncompletePaymentFound);
+                currentUser = auth.user;
+                document.getElementById('piUserLabel').innerText = "@" + currentUser.username;
+                alert("Karibu @" + currentUser.username + "! Umeunganishwa na Pi Mainnet.");
+            } catch (error) {
+                console.error("Pi Auth Error:", error);
+                alert("Imeshindwa kuunganisha na Pi Network. Hakikisha uko ndani ya Pi Browser.");
+            }
+        }
+
+        // Kuanzisha Malipo Halisi ya Pi Mainnet
+        async function payWithPiMainnet(serviceName, piAmount, contentKey) {
+            if (!window.Pi) {
+                alert("Tafadhali fungua app hii kupitia Pi Browser ili kufanya malipo ya Pi Mainnet.");
+                return;
+            }
+
+            try {
+                if (!currentUser) {
+                    const auth = await Pi.authenticate(['username', 'payments'], onIncompletePaymentFound);
+                    currentUser = auth.user;
+                    document.getElementById('piUserLabel').innerText = "@" + currentUser.username;
+                }
+
+                const paymentData = {
+                    amount: piAmount,
+                    memo: "Malipo ya huduma: " + serviceName + " (GCV Rate)",
+                    metadata: { service: serviceName, network: "mainnet" }
+                };
+
+                const paymentCallbacks = {
+                    onReadyForServerApproval: function(paymentId) {
+                        console.log("Ready for server approval:", paymentId);
+                        // Kumbuka: Kwenye Mainnet, server yako (au Pi App Studio backend) inapaswa kuidhinisha paymentId
+                    },
+                    onReadyForServerCompletion: function(paymentId, txid) {
+                        console.log("Payment completed! TXID:", txid);
+                        alert("Malipo ya " + piAmount + " π yamekamilika! Asante.");
+                        showServiceDetails(serviceName, contentKey);
+                    },
+                    onCancel: function(paymentId) {
+                        console.log("Payment cancelled:", paymentId);
+                        alert("Umesitisha malipo.");
+                    },
+                    onError: function(error, payment) {
+                        console.error("Payment error:", error);
+                        alert("Hitilafu imetokea kwenye malipo: " + error.message);
+                    }
+                };
+
+                await Pi.createPayment(paymentData, paymentCallbacks);
+
+            } catch (err) {
+                console.error("Pi Payment Exception:", err);
+                alert("Hitilafu katika kuanzisha malipo ya Pi. Hakikisha uko kwenye Pi Browser.");
+            }
+        }
+
+        /* =========================================================
+           2. MFUMO WA KUINGIA MARA YA KWANZA BURE, MARA YA PILI KULIPIA
+           ========================================================= */
+        function checkTrialStatus() {
+            const hasUsedFreeEntry = localStorage.getItem('mhc_free_entry_used');
+            const buttons = document.querySelectorAll('.service-action-btn');
+            const statusText = document.getElementById('trialStatusText');
+
+            if (hasUsedFreeEntry === 'true') {
+                statusText.innerHTML = "🔒 Ofa yako ya kuingia bure imetumika. Chagua huduma na ulipie kwa <strong>Pi Coin (π)</strong>.";
+                statusText.style.color = "#4A154B";
+                buttons.forEach(btn => {
+                    btn.classList.remove('free-mode');
+                    btn.querySelector('.btn-label').innerText = getTranslation('payBtn');
+                });
+            } else {
+                buttons.forEach(btn => {
+                    btn.classList.add('free-mode');
+                    btn.querySelector('.btn-label').innerText = getTranslation('freeBtn');
+                });
+            }
+        }
+
+        function accessService(serviceName, piPrice, contentKey) {
+            const hasUsedFreeEntry = localStorage.getItem('mhc_free_entry_used');
+
+            if (hasUsedFreeEntry !== 'true') {
+                // Mara ya kwanza: Anaingia BURE na mfumo unarekodi
+                localStorage.setItem('mhc_free_entry_used', 'true');
+                alert("Hongera! Umetumia nafasi yako ya kuingia BURE kwa mara ya kwanza. Utakapoingia tena mara ya pili utalipia kwa Pi Coin.");
+                checkTrialStatus();
+                showServiceDetails(serviceName, contentKey);
+            } else {
+                // Mara ya pili na kuendelea: Lazima alipie kwa Pi Coin (Mainnet)
+                const confirmPay = confirm("Ofa yako ya kuingia bure imekwisha.\nJe, unataka kulipia " + piPrice + " π (GCV Rate) kupata huduma ya: " + serviceName + "?");
+                if (confirmPay) {
+                    payWithPiMainnet(serviceName, piPrice, contentKey);
+                }
+            }
+        }
+
+        // Maudhui ya kina ya kila huduma
+        const serviceContents = {
+            srv1Content: `
+                <p><strong>Karibu katika Kitengo cha Daktari, Ushauri na Nasaha:</strong></p>
+                <ul>
+                    <li>✅ Tathmini ya afya ya akili (Msongo wa mawazo, Sonona, Hofu iliyopitiliza).</li>
+                    <li>✅ Ushauri wa kitaalamu kutoka kwa madaktari na wanasaikolojia wetu Dar es Salaam, Mbeya, Mwanza, Arusha, Dodoma na Tanga.</li>
+                    <li>✅ Ratiba ya mazungumzo ya siri (Confidential Counseling) kwa njia ya simu au ana kwa ana.</li>
+                </ul>
+            `,
+            srv2Content: `
+                <p><strong>Kitengo cha Madereva na Usalama Barabarani:</strong></p>
+                <ul>
+                    <li>🚗 Kudhibiti hasira na uchovu (Fatigue Management) kwa madereva wa masafa marefu na daladala.</li>
+                    <li>🚗 Msaada wa kisaikolojia (Trauma Healing) kwa madereva na abiria walionusurika kwenye ajali za barabarani.</li>
+                    <li>🚗 Mafunzo ya utulivu wa akili kabla na wakati wa kuendesha chombo cha moto.</li>
+                </ul>
+            `,
+            srv3Content: `
+                <p><strong>Kitengo cha Ndoa na Mahusiano kwa Vijana:</strong></p>
+                <ul>
+                    <li>❤️ Usuluhishi wa migogoro ya ndoa na mawasiliano bora baina ya wanandoa.</li>
+                    <li>❤️ Elimu ya uchumba, kuchagua mwenza sahihi, na kuepuka maumivu ya kihisia kwa vijana.</li>
+                    <li>❤️ Kujenga uaminifu na afya ya akili ndani ya mahusiano.</li>
+                </ul>
+            `,
+            srv4Content: `
+                <p><strong>Kitengo cha Familia na Malezi kwa Watoto Yatima:</strong></p>
+                <ul>
+                    <li>👨‍👩‍👧‍👦 Mbinu za malezi chanya na makuzi ya kisaikolojia kwa watoto yatima na wanaoishi katika mazingira magumu.</li>
+                    <li>👨‍👩‍👧‍👦 Kusaidia familia kupona majeraha ya kihisia na kujenga mshikamano.</li>
+                    <li>👨‍👩‍👧‍👦 Ushauri kwa walezi na vituo vya kulelea watoto.</li>
+                </ul>
+            `,
+            srv5Content: `
+                <p><strong>Mwongozo wa Kutoka Kwenye Changamoto ya Madeni:</strong></p>
+                <ul>
+                    <li>💰 Hatua ya 1: Orodhesha madeni yako yote kuanzia dogo hadi kubwa bila hofu.</li>
+                    <li>💰 Hatua ya 2: Zungumza na wanaokudai kuweka mpango mpya wa malipo (Debt Restructuring).</li>
+                    <li>💰 Hatua ya 3: Punguza matumizi yasiyo ya lazima na tenga asilimia ya kipato kulipa deni huku ukilinda afya yako ya akili.</li>
+                </ul>
+            `
+        };
+
+        function showServiceDetails(title, contentKey) {
+            document.getElementById('srvModalTitle').innerText = title;
+            document.getElementById('srvModalBody').innerHTML = serviceContents[contentKey];
+            document.getElementById('serviceModal').style.display = 'block';
+        }
+
+        /* =========================================================
+           3. ADMIN PANEL (PASSWORD: 00567) & MEDIA UPLOAD
+           ========================================================= */
+        function openAdminLogin() {
+            const pwd = prompt("Ingiza Password ya Admin Panel:");
+            if (pwd === "00567") {
+                document.getElementById('adminModal').style.display = 'block';
+            } else if (pwd !== null) {
+                alert("Password sio sahihi!");
+            }
+        }
+
+        function updateLiveYoutube() {
+            const url = document.getElementById('youtubeUrlInput').value.trim();
+            if (!url) return alert("Weka link ya YouTube kwanza.");
+            const embedUrl = convertToYoutubeEmbed(url);
+            document.getElementById('mainYoutubeFrame').src = embedUrl;
+            localStorage.setItem('mhc_live_yt', embedUrl);
+            alert("Live YouTube imesasishwa kikamilifu!");
+        }
+
+        function convertToYoutubeEmbed(url) {
+            let videoId = "";
+            if (url.includes("youtu.be/")) {
+                videoId = url.split("youtu.be/")[1].split("?")[0];
+            } else if (url.includes("watch?v=")) {
+                videoId = url.split("watch?v=")[1].split("&")[0];
+            } else if (url.includes("live/")) {
+                videoId = url.split("live/")[1].split("?")[0];
+            } else {
+                return url;
+            }
+            return "https://www.youtube.com/embed/" + videoId;
+        }
+
+        function uploadAdminMedia() {
+            const title = document.getElementById('mediaTitleInput').value || "Chapisho la Jamii";
+            const type = document.getElementById('mediaTypeSelect').value;
+            const fileInput = document.getElementById('mediaFileInput');
+            const linkInput = document.getElementById('mediaLinkInput').value.trim();
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    saveAndRenderMedia({ title, type, src: e.target.result });
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (linkInput) {
+                const finalSrc = type === 'youtube' ? convertToYoutubeEmbed(linkInput) : linkInput;
+                saveAndRenderMedia({ title, type, src: finalSrc });
+            } else {
+                alert("Tafadhali chagua faili au weka link.");
+            }
+        }
+
+        function saveAndRenderMedia(item) {
+            const list = JSON.parse(localStorage.getItem('mhc_media_list') || '[]');
+            list.unshift(item);
+            localStorage.setItem('mhc_media_list', JSON.stringify(list));
+            renderMediaGallery();
+            alert("Imepakiwa kikamilifu!");
+            closeModal('adminModal');
+        }
+
+        function renderMediaGallery() {
+            const gallery = document.getElementById('mediaGallery');
+            const list = JSON.parse(localStorage.getItem('mhc_media_list') || '[]');
+            
+            // Picha chaguomsingi kama bado hakuna zilizopakiwa
+            const defaults = [
+                { title: "Semina ya Afya ya Akili - Dar es Salaam & Mbeya", type: "image", src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" },
+                { title: "Elimu ya Usalama Barabarani kwa Madereva", type: "image", src: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80" }
+            ];
+
+            const allItems = [...list, ...defaults];
+            gallery.innerHTML = allItems.map(item => {
+                if (item.type === 'image') {
+                    return `
+                        <div class="media-item">
+                            <img src="${item.src}" alt="${item.title}" onclick="openLightbox(this.src)">
+                            <div style="padding:10px;"><strong>${item.title}</strong><br><small>Gusa picha kutanua (Zoom)</small></div>
+                        </div>`;
+                } else if (item.type === 'video') {
+                    return `
+                        <div class="media-item">
+                            <video src="${item.src}" controls></video>
+                            <div style="padding:10px;"><strong>${item.title}</strong></div>
+                        </div>`;
+                } else {
+                    return `
+                        <div class="media-item">
+                            <iframe width="100%" height="200" src="${item.src}" frameborder="0" allowfullscreen></iframe>
+                            <div style="padding:10px;"><strong>${item.title}</strong></div>
+                        </div>`;
+                }
+            }).join('');
+        }
+
+        /* =========================================================
+           4. PINCH-TO-ZOOM NA VITUFE VYA ZOOM KWA VIDEO & PICHA
+           ========================================================= */
+        let currentZoom = 1;
+        function zoomVideo(delta) {
+            currentZoom = Math.min(Math.max(1, currentZoom + delta), 3);
+            document.getElementById('zoomableVideoBox').style.transform = `scale(${currentZoom})`;
+        }
+        function resetZoom() {
+            currentZoom = 1;
+            document.getElementById('zoomableVideoBox').style.transform = `scale(1)`;
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxModal').style.display = 'block';
+        }
+
+        /* =========================================================
+           5. TERMS & CONDITIONS, PRIVACY POLICY, ABOUT US
+           ========================================================= */
+        function openInfoModal(type) {
+            const titleEl = document.getElementById('infoModalTitle');
+            const bodyEl = document.getElementById('infoModalBody');
+
+            if (type === 'terms') {
+                titleEl.innerText = "Terms & Conditions";
+                bodyEl.innerHTML = "<p>1. Huduma zote za ushauri zinatolewa na wataalamu wetu kwa kuzingatia maadili ya afya ya akili.<br>2. Mtumiaji anaruhusiwa kuingia mara moja (1) bure, na baada ya hapo malipo yote hufanyika kwa Pi Coin (Mainnet) kulingana na kadirio la GCV.<br>3. Malipo yakishakamilika kwenye blockchain ya Pi hayarudishwi.</p>";
+            } else if (type === 'privacy') {
+                titleEl.innerText = "Privacy Policy";
+                bodyEl.innerHTML = "<p>Tunatunza siri zako kwa asilimia 100%. Taarifa za mazungumzo kati yako na daktari au mshauri hazitolewi kwa mtu yeyote bila idhini yako. Tunatumia Pi SDK kwa uthibitisho wa malipo pekee.</p>";
+            } else if (type === 'about') {
+                titleEl.innerText = "About Us";
+                bodyEl.innerHTML = "<p><strong>Mental Health in the Community</strong> ni jukwaa la kijamii linalolenga kuboresha afya ya akili, kupunguza ajali za barabarani, kuimarisha ndoa, kulea watoto yatima, na kutoa elimu ya kujikwamua na madeni. Tunapatikana Dar es Salaam, Mbeya, Mwanza, Arusha, Dodoma, na Tanga.</p>";
+            }
+            document.getElementById('infoModal').style.display = 'block';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        /* =========================================================
+           6. LUGHA TATU: SWAHILI, ENGLISH, FRENCH
+           ========================================================= */
+        const translations = {
+            sw: {
+                locations: "📍 TUNAPATIKANA: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, NA TANGA | MALIPO YOTE NI KWA PI COIN (π)",
+                heroTitle: "Afya ya Akili, Ustawi wa Jamii na Ushauri wa Maisha",
+                heroSub: "Tunakusaidia kuvuka changamoto za afya, familia, ndoa, usalama barabarani na madeni.",
+                gcvNote: "Viwango vya Malipo vimekadiriwa kwa GCV ($314,159 / 1 π) - Pi Mainnet",
+                srv1Title: "1. Daktari, Ushauri na Nasaha",
+                srv1Desc: "Ongea na madaktari bingwa wa afya ya akili, msongo wa mawazo (stress), sonona, na nasaha za kiafya.",
+                srv2Title: "2. Madereva & Ajali Barabarani",
+                srv2Desc: "Ushauri wa kisaikolojia kwa madereva, kudhibiti uchovu, hasira barabarani, na msaada baada ya ajali.",
+                srv3Title: "3. Ndoa & Mahusiano kwa Vijana",
+                srv3Desc: "Suluhu ya migogoro ya ndoa, maandalizi ya ndoa, na elimu ya mahusiano salama kwa vijana.",
+                srv4Title: "4. Familia & Malezi ya Watoto Yatima",
+                srv4Desc: "Miongozo bora ya malezi ya familia, saikolojia ya watoto yatima, na kujenga upendo nyumbani.",
+                srv5Title: "5. Kutoka Kwenye Changamoto ya Madeni",
+                srv5Desc: "Mbinu za kitaalamu za kupanga bajeti, kulipa madeni bila msongo wa akili, na uhuru wa kifedha.",
+                liveTitle: "Matangazo ya Moja kwa Moja (Live YouTube) & Mafunzo",
+                zoomInstruction: "💡 Unaweza kutanua video au picha kwa vidole viwili (Pinch-to-Zoom) au kutumia vitufe vya Zoom hapa chini.",
+                galleryTitle: "Machapisho, Video na Picha za Jamii",
+                freeBtn: "Ingia Bure (Mara ya 1)",
+                payBtn: "Lipia kwa Pi Coin (π)"
+            },
+            en: {
+                locations: "📍 AVAILABLE IN: DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA, AND TANGA | ALL PAYMENTS IN PI COIN (π)",
+                heroTitle: "Mental Health, Community Wellness & Life Counseling",
+                heroSub: "Helping you overcome health, family, marriage, road safety, and debt challenges.",
+                gcvNote: "Rates estimated via GCV ($314,159 / 1 π) - Pi Mainnet",
+                srv1Title: "1. Doctor, Counseling & Guidance",
+                srv1Desc: "Consult mental health specialists for stress, depression, and general wellness counseling.",
+                srv2Title: "2. Drivers & Road Accidents",
+                srv2Desc: "Psychological support for drivers, managing fatigue, road rage, and post-accident trauma.",
+                srv3Title: "3. Marriage & Youth Relationships",
+                srv3Desc: "Resolving marital conflicts, marriage preparation, and healthy relationship guidance for youth.",
+                srv4Title: "4. Family & Orphan Childcare",
+                srv4Desc: "Best parenting practices, orphan child psychology, and building love at home.",
+                srv5Title: "5. Overcoming Debt Challenges",
+                srv5Desc: "Professional budgeting strategies, stress-free debt repayment, and financial freedom.",
+                liveTitle: "Live YouTube Broadcasts & Training",
+                zoomInstruction: "💡 Pinch with two fingers to zoom in/out on videos and photos, or use the Zoom buttons below.",
+                galleryTitle: "Community Posts, Videos & Photos",
+                freeBtn: "Enter Free (1st Time)",
+                payBtn: "Pay with Pi Coin (π)"
+            },
+            fr: {
+                locations: "📍 DISPONIBLE À : DAR ES SALAAM, MBEYA, MWANZA, ARUSHA, DODOMA ET TANGA | PAIEMENTS EN PI COIN (π)",
+                heroTitle: "Santé Mentale, Bien-être Communautaire et Conseil",
+                heroSub: "Nous vous aidons à surmonter les défis de santé, famille, mariage, sécurité routière et dettes.",
+                gcvNote: "Tarifs estimés selon le GCV (314 159 $ / 1 π) - Pi Mainnet",
+                srv1Title: "1. Médecin, Conseil et Orientation",
+                srv1Desc: "Consultez des spécialistes de la santé mentale pour le stress, la dépression et le bien-être.",
+                srv2Title: "2. Conducteurs & Accidents de la Route",
+                srv2Desc: "Soutien psychologique pour les conducteurs, gestion de la fatigue et traumatismes après accident.",
+                srv3Title: "3. Mariage & Relations des Jeunes",
+                srv3Desc: "Résolution des conflits conjugaux, préparation au mariage et relations saines pour les jeunes.",
+                srv4Title: "4. Famille & Éducation des Orphelins",
+                srv4Desc: "Guides parentaux, psychologie des enfants orphelins et harmonie familiale.",
+                srv5Title: "5. Sortir des Défis de l'Endettement",
+                srv5Desc: "Stratégies budgétaires professionnelles, remboursement des dettes sans stress et liberté financière.",
+                liveTitle: "Diffusions YouTube en Direct & Formations",
+                zoomInstruction: "💡 Pincez avec deux doigts pour zoomer sur les vidéos et photos, ou utilisez les boutons ci-dessous.",
+                galleryTitle: "Publications, Vidéos et Photos Communautaires",
+                freeBtn: "Entrée Gratuite (1ère fois)",
+                payBtn: "Payer avec Pi Coin (π)"
+            }
+        };
+
+        let currentLang = 'sw';
+        function getTranslation(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+            checkTrialStatus();
+        }
+
+        // Pakia data zilizohifadhiwa wakati app inafunguka
+        window.onload = function() {
+            checkTrialStatus();
+            renderMediaGallery();
+            const savedYt = localStorage.getItem('mhc_live_yt');
+            if (savedYt) {
+                document.getElementById('mainYoutubeFrame').src = savedYt;
+            }
+        };
+    </script>
+</body>
+</html>
