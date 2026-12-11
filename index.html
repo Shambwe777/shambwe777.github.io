@@ -549,7 +549,9 @@
             cursor: pointer;
         }
 
-        /* Footer */
+        /* =========================================================
+           FOOTER (VIPENGELE VIMEPANGWA WIMA / VERTICALLY)
+           ========================================================= */
         footer {
             background: #1E091F;
             color: #ddd;
@@ -560,20 +562,27 @@
 
         .footer-links {
             display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
+            flex-direction: column; /* Hii inapanga vitufe wima (vertically) */
+            align-items: center;
             gap: 12px;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
 
         .footer-links button {
             background: rgba(255,255,255,0.1);
             color: white;
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 8px 14px;
-            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.25);
+            padding: 11px 20px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.92rem;
+            width: 100%;
+            max-width: 260px; /* Upana sawa kwa vitufe vyote vilivyopangwa wima */
+            transition: background 0.2s;
+        }
+
+        .footer-links button:hover {
+            background: rgba(255,255,255,0.2);
         }
 
         .btn-admin {
@@ -810,7 +819,7 @@
         </div>
 
         <!-- =========================================================
-             KIPENGELE KIPYA: KONA YA MICHEZO (GAME YA MAGARI & KATUNI)
+             KIPENGELE CHA MICHEZO (GAME YA MAGARI & KATUNI)
              ========================================================= -->
         <section class="games-section">
             <div style="text-align: center;">
@@ -904,12 +913,12 @@
         </div>
     </div>
 
-    <!-- Footer -->
+    <!-- Footer (Vitufe vimepangwa Wima / Vertically) -->
     <footer>
         <div class="footer-links">
-            <button onclick="openInfoModal('terms')">Terms & Conditions</button>
-            <button onclick="openInfoModal('privacy')">Privacy Policy</button>
-            <button onclick="openInfoModal('about')">About Us</button>
+            <button onclick="openInfoModal('terms')"><i class="fas fa-file-contract"></i> Terms & Conditions</button>
+            <button onclick="openInfoModal('privacy')"><i class="fas fa-user-secret"></i> Privacy Policy</button>
+            <button onclick="openInfoModal('about')"><i class="fas fa-info-circle"></i> About Us</button>
             <button class="btn-admin" onclick="openAdminLogin()"><i class="fas fa-lock"></i> Admin Panel</button>
         </div>
         <p style="font-size: 0.85rem; opacity: 0.8;">
@@ -1199,7 +1208,7 @@
            4. GAME YA MAGARI (EPUKA AJALI BARABARANI)
            ========================================================= */
         let carGameInterval = null;
-        let carLane = 1; // 0 = kushoto, 1 = kati, 2 = kulia
+        let carLane = 1;
         let obstacles = [];
         let carScore = 0;
 
@@ -1232,7 +1241,6 @@
                 frame++;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                // Barabara na mistari
                 ctx.fillStyle = "#333";
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.strokeStyle = "#fff";
@@ -1242,13 +1250,11 @@
                 ctx.moveTo(200, 0); ctx.lineTo(200, 400);
                 ctx.stroke();
 
-                // Gari la Mchezaji
                 const playerX = carLane * 100 + 25;
                 const playerY = 320;
                 ctx.font = "42px Arial";
                 ctx.fillText("🏎️", playerX, playerY + 40);
 
-                // Ongeza magari ya mbele
                 if (frame % 35 === 0) {
                     const obsLane = Math.floor(Math.random() * 3);
                     const icons = ["🚚", "🚕", "🚧", "🚌"];
@@ -1256,13 +1262,11 @@
                     obstacles.push({ lane: obsLane, y: -40, icon: icon });
                 }
 
-                // Sogeza vizuizi
                 for (let i = obstacles.length - 1; i >= 0; i--) {
                     obstacles[i].y += 6 + Math.floor(carScore / 15);
                     const obsX = obstacles[i].lane * 100 + 25;
                     ctx.fillText(obstacles[i].icon, obsX, obstacles[i].y + 40);
 
-                    // Angalia ajali (Collision)
                     if (obstacles[i].lane === carLane && obstacles[i].y > 280 && obstacles[i].y < 365) {
                         clearInterval(carGameInterval);
                         ctx.fillStyle = "rgba(0,0,0,0.75)";
@@ -1326,7 +1330,6 @@
             const ctx = canvas.getContext('2d');
             let frame = 0;
 
-            // Ruhusu kugusa skrini kusogeza katuni
             canvas.ontouchmove = function(e) {
                 const rect = canvas.getBoundingClientRect();
                 const touchX = e.touches[0].clientX - rect.left;
@@ -1337,11 +1340,9 @@
                 frame++;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-                // Mandhari ya rangi ya furaha
                 ctx.fillStyle = "#1E091F";
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // Kikapu / Katuni ya Mchezaji
                 ctx.font = "45px Arial";
                 ctx.fillText("🤡", basketX + 5, 345);
 
@@ -1366,7 +1367,6 @@
                     ctx.font = "34px Arial";
                     ctx.fillText(cartoonItems[i].emoji, cartoonItems[i].x, cartoonItems[i].y);
 
-                    // Angalia kama imedakwa
                     if (cartoonItems[i].y > 300 && cartoonItems[i].y < 350 &&
                         cartoonItems[i].x > basketX - 25 && cartoonItems[i].x < basketX + 55) {
                         
