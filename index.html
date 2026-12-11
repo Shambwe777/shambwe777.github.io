@@ -550,45 +550,50 @@
         }
 
         /* =========================================================
-           FOOTER (VIPENGELE VIMEPANGWA WIMA / VERTICALLY)
+           FOOTER: TERMS, PRIVACY, ABOUT US VIMEPANGWA VERTICALLY
            ========================================================= */
         footer {
             background: #1E091F;
             color: #ddd;
-            padding: 30px 15px;
+            padding: 35px 15px;
             margin-top: 40px;
             text-align: center;
         }
 
-        .footer-links {
+        .vertical-footer-menu {
             display: flex;
-            flex-direction: column; /* Hii inapanga vitufe wima (vertically) */
+            flex-direction: column;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto 22px auto;
         }
 
-        .footer-links button {
+        .vertical-footer-btn {
+            display: block;
+            width: 100%;
             background: rgba(255,255,255,0.1);
             color: white;
-            border: 1px solid rgba(255,255,255,0.25);
-            padding: 11px 20px;
+            border: 1px solid rgba(255,255,255,0.28);
+            padding: 12px 18px;
+            margin-bottom: 12px;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.92rem;
-            width: 100%;
-            max-width: 260px; /* Upana sawa kwa vitufe vyote vilivyopangwa wima */
+            font-size: 0.95rem;
+            text-align: center;
             transition: background 0.2s;
         }
 
-        .footer-links button:hover {
-            background: rgba(255,255,255,0.2);
+        .vertical-footer-btn:hover {
+            background: rgba(255,255,255,0.22);
         }
 
         .btn-admin {
             background: var(--secondary) !important;
             color: #000 !important;
             font-weight: bold;
+            margin-bottom: 0;
         }
 
         /* Modals */
@@ -913,13 +918,21 @@
         </div>
     </div>
 
-    <!-- Footer (Vitufe vimepangwa Wima / Vertically) -->
+    <!-- Footer: Terms & Conditions, Privacy Policy na About Us vimepangwa Vertically -->
     <footer>
-        <div class="footer-links">
-            <button onclick="openInfoModal('terms')"><i class="fas fa-file-contract"></i> Terms & Conditions</button>
-            <button onclick="openInfoModal('privacy')"><i class="fas fa-user-secret"></i> Privacy Policy</button>
-            <button onclick="openInfoModal('about')"><i class="fas fa-info-circle"></i> About Us</button>
-            <button class="btn-admin" onclick="openAdminLogin()"><i class="fas fa-lock"></i> Admin Panel</button>
+        <div class="vertical-footer-menu">
+            <button class="vertical-footer-btn" onclick="openInfoModal('terms')">
+                <i class="fas fa-file-contract"></i> Terms & Conditions
+            </button>
+            <button class="vertical-footer-btn" onclick="openInfoModal('privacy')">
+                <i class="fas fa-user-secret"></i> Privacy Policy
+            </button>
+            <button class="vertical-footer-btn" onclick="openInfoModal('about')">
+                <i class="fas fa-info-circle"></i> About Us
+            </button>
+            <button class="vertical-footer-btn btn-admin" onclick="openAdminLogin()">
+                <i class="fas fa-lock"></i> Admin Panel
+            </button>
         </div>
         <p style="font-size: 0.85rem; opacity: 0.8;">
             &copy; 2026 Mental Health in the Community | Powered by Pi Network Mainnet (π)
