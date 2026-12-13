@@ -1,0 +1,23 @@
+{
+  "name": "mental-health-in-the-community",
+  "version": "1.0.0",
+  "description": "Mental Health in the Community Pi Network Mainnet app with server payment approval and completion.",
+  "type": "module",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node -e \"console.log('Static frontend + serverless /api routes ready')\""
+  },
+  "keywords": [
+    "pi-network",
+    "mainnet",
+    "mental-health",
+    "community",
+    "payments"
+  ],
+  "author": "Mental Health in the Community",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}
