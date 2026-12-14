@@ -1,0 +1,71 @@
+# =========================================================================
+# MENTAL HEALTH IN THE COMMUNITY - DOCKER COMPOSE (docker-compose.yml)
+# =========================================================================
+
+services:
+  # 1. Backend / API Service (kwa ajili ya /api/approve na /api/complete)
+  api:
+    image: node:20-alpine
+    container_name: mhc_pi_api
+    working_dir: /app
+    volumes:
+      - ./:/app
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - PI_API_KEY=${PI_API_KEY}
+    command: >
+      sh -c '
+      node -e "
+      import(\"node:http\").then(async ({ default: http }) => {
+        const approveHandler = (await import(\"./api/approve.js\")).default;
+        const completeHandler = (await import(\"./api/complete.js\")).default;
+
+        const server = http.createServer((req, res) => {
+          const urlPath = (req.url || \"/\").split(\"?\")[0];
+          let body = \"\";
+          req.on(\"data\", chunk => { body += chunk.toString(); });
+          req.on(\"end\", async () => {
+            try {
+              req.body = body ? JSON.parse(body) : {};
+            } catch {
+              req.body = {};
+            }
+            res.status = (code) => { res.statusCode = code; return res; };
+            res.json = (data) => {
+              res.setHeader(\"Content-Type\", \"application/json\");
+              res.end(JSON.stringify(data));
+              return res;
+            };
+
+            if (urlPath === \"/api/approve\") {
+              return approveHandler(req, res);
+            }
+            if (urlPath === \"/api/complete\") {
+              return completeHandler(req, res);
+            }
+            res.status(404).json({ success: false, message: \"Endpoint haijapatikana.\" });
+          });
+        });
+
+        server.listen(3000, \"0.0.0.0\", () => {
+          console.log(\"Pi API Server inafanya kazi kwenye port 3000\");
+        });
+      });
+      "
+      '
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  # 2. Frontend / Static Web Service (index.html, script.js, assets)
+  web:
+    image: nginx:alpine
+    container_name: mhc_web_frontend
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
