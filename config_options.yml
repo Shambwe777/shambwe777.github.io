@@ -1,0 +1,85 @@
+# =========================================================================
+# MENTAL HEALTH IN THE COMMUNITY - CONFIGURATION OPTIONS (config_options.yml)
+# =========================================================================
+
+app:
+  name: "Mental Health in the Community"
+  platform: "Pi App Studio / Pi Browser"
+  environment: "production"
+  default_language: "sw"
+  supported_languages:
+    - "sw" # Swahili
+    - "en" # English
+    - "fr" # Français
+
+pi_network:
+  sdk_version: "2.0"
+  network: "mainnet"
+  sandbox: false
+  currency: "PI"
+  gcv_rate_usd: 314159
+  auth_scopes:
+    - "username"
+    - "payments"
+  endpoints:
+    approve: "/api/approve"
+    complete: "/api/complete"
+
+free_trial:
+  enabled: true
+  free_entries_allowed: 1
+  storage_key: "mhc_free_entry_used"
+
+locations:
+  - "Dar es Salaam"
+  - "Mbeya"
+  - "Mwanza"
+  - "Arusha"
+  - "Dodoma"
+  - "Tanga"
+
+support:
+  whatsapp_number: "+255766512820"
+  whatsapp_url: "https://wa.me/255766512820"
+  chatbot_enabled: true
+
+services:
+  - id: "doctor_counseling"
+    key: "srv1"
+    title_sw: "Daktari, Ushauri na Nasaha"
+    pi_amount: 0.00005
+  - id: "drivers_road_accidents"
+    key: "srv2"
+    title_sw: "Madereva na Ajali Barabarani"
+    pi_amount: 0.00003
+  - id: "marriage_youth_relationships"
+    key: "srv3"
+    title_sw: "Ushauri wa Ndoa na Mahusiano kwa Vijana"
+    pi_amount: 0.00004
+  - id: "family_orphans"
+    key: "srv4"
+    title_sw: "Familia na Malezi kwa Watoto Yatima"
+    pi_amount: 0.00003
+  - id: "debt_relief"
+    key: "srv5"
+    title_sw: "Kutoka Kwenye Changamoto ya Madeni"
+    pi_amount: 0.00004
+
+features:
+  games:
+    car_game_enabled: true
+    cartoon_game_enabled: true
+  media:
+    live_youtube_enabled: true
+    pinch_to_zoom_enabled: true
+  footer_menu_layout: "vertical"
+  legal_pages:
+    - "terms_and_conditions"
+    - "privacy_policy"
+    - "about_us"
+
+admin:
+  panel_enabled: true
+  passcode: "00567"
+  can_upload_media: true
+  can_update_live_youtube: true
